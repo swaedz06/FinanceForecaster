@@ -117,6 +117,85 @@ Or re-execute the entire notebook non-interactively from top to bottom:
 
 ---
 
+## Week 2 — Clean Data and Engineer Trading Features
+
+**Milestone:** Week 2 – Clean Data and Engineer Trading Features  
+**Notebook:** `notebooks/week2_feature_engineering.ipynb`
+
+### Data Cleaning Decisions
+
+- Loaded the existing Week 1 real historical closing-price dataset (`data/closing_prices_2y.csv`) covering **500 trading days** from `2024-12-23` to `2026-12-21` for `AAPL`, `MSFT`, and `TSLA`.
+- Verified **0 missing values**, **0 zero/negative prices**, and **0 duplicate dates** across all three tickers, with a chronologically sorted `DatetimeIndex`.
+- Inspected calendar-day gaps and all **21 absent weekdays** between `2024-12-23` and `2026-12-21`:
+  - `1`-day gaps (`387`): consecutive trading days.
+  - `2`-day gaps (`8`): mid-week U.S. market holiday closures.
+  - `3`-day gaps (`91`): regular weekends (Friday to Monday).
+  - `4`-day gaps (`13`): three-day holiday weekends.
+  - Every absent weekday matches an official NYSE/NASDAQ closure (**0 unexplained weekday gaps**), including the `2025-01-09` National Day of Mourning closure.
+- **No artificial dates were inserted and no weekends/holidays were forward-filled**, preserving real trading observations and accurate daily returns.
+
+### Feature Engineering (`add_features(df)`)
+
+Implemented a reusable `add_features(df)` function in `notebooks/week2_feature_engineering.ipynb` that returns a copy of a single-ticker DataFrame with five new columns:
+
+| Column | Formula | Expected Leading `NaN`s | Description |
+| --- | --- | :---: | --- |
+| `return_1d` | `Close.pct_change()` | `1` | Daily simple percentage return |
+| `ma_20` | `Close.rolling(window=20).mean()` | `19` | 20-trading-day simple moving average |
+| `ma_50` | `Close.rolling(window=50).mean()` | `49` | 50-trading-day simple moving average |
+| `lag_1` | `Close.shift(1)` | `1` | Previous trading day's closing price |
+| `signal` | MA crossover via `shift(1)` | `0` | Moving-average crossover signal (`1`, `-1`, `0`) |
+
+All `NaN` values occur strictly in the leading warm-up rows; **0 unexpected `NaN` values** remain after validation.
+
+### Moving-Average Crossover Logic
+
+Using previous-day moving averages `prev_ma20 = ma_20.shift(1)` and `prev_ma50 = ma_50.shift(1)` with `notna()` guards:
+
+- **Bullish (`+1`):** `(prev_ma20 <= prev_ma50) & (ma_20 > ma_50)`
+- **Bearish (`-1`):** `(prev_ma20 >= prev_ma50) & (ma_20 < ma_50)`
+- **Neutral (`0`):** All other days (including warm-up rows where either moving average is `NaN`).
+
+### Signal Counts (`2024-12-23` to `2026-12-21`, 500 Trading Days)
+
+| Ticker | Bullish (`+1`) | Bearish (`-1`) | Neutral (`0`) | Total Crossovers |
+| --- | :---: | :---: | :---: | :---: |
+| `AAPL` | `6` | `7` | `487` | `13` |
+| `MSFT` | `4` | `4` | `492` | `8` |
+| `TSLA` | `6` | `5` | `489` | `11` |
+
+### Generated Week 2 Files
+
+- **Notebook:** `notebooks/week2_feature_engineering.ipynb`
+- **Engineered CSV datasets** (reloaded and verified to match in-memory DataFrames, `DatetimeIndex`, columns, and signal counts):
+  - `data/AAPL_features.csv`
+  - `data/MSFT_features.csv`
+  - `data/TSLA_features.csv`
+- **Crossover signal charts:**
+  - `outputs/AAPL_crossover_signals.png`
+  - `outputs/MSFT_crossover_signals.png`
+  - `outputs/TSLA_crossover_signals.png`
+
+![AAPL Closing Price, MA20, MA50 and Crossover Signals](outputs/AAPL_crossover_signals.png)
+
+![MSFT Closing Price, MA20, MA50 and Crossover Signals](outputs/MSFT_crossover_signals.png)
+
+![TSLA Closing Price, MA20, MA50 and Crossover Signals](outputs/TSLA_crossover_signals.png)
+
+### How to Run the Week 2 Notebook
+
+```powershell
+.\.venv\Scripts\python.exe -m jupyter notebook notebooks\week2_feature_engineering.ipynb
+```
+
+Or execute it end-to-end from the command line:
+
+```powershell
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace notebooks\week2_feature_engineering.ipynb
+```
+
+---
+
 ## Disclaimer
 
 > **This project is for educational purposes only and does not constitute financial advice.**
