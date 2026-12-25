@@ -196,6 +196,72 @@ Or execute it end-to-end from the command line:
 
 ---
 
+## Week 3 — Forecast Prices with Linear Regression
+
+**Milestone:** Week 3 – Forecast Prices with Linear Regression  
+**Notebook:** `notebooks/week3_linear_regression.ipynb`
+
+### Forecasting Approach
+
+- Loaded the engineered Week 2 feature CSVs (`data/AAPL_features.csv`, `data/MSFT_features.csv`, `data/TSLA_features.csv`) with `Date` parsed as a sorted `DatetimeIndex`.
+- Created the next-trading-day target `next_close = Close.shift(-1)` and dropped `50` unusable rows per ticker (`49` leading warm-up rows from `ma_50` + `1` final row `2026-12-21` with no future target), leaving **450 usable trading days** (`2025-03-07` to `2026-12-18`).
+- Used **exactly four features** (excluding current `Close` and future `next_close` from the model):
+  - `ma_20`, `ma_50`, `return_1d`, `lag_1`
+- Target: **`next_close`**
+- Trained one `sklearn.linear_model.LinearRegression` model per ticker strictly on the training split and evaluated against the **naive baseline** (`baseline_prediction = Close`).
+
+### Chronological 80/20 Train/Test Split (No Shuffling)
+
+| Ticker | Train Rows | Train Date Range | Test Rows | Test Date Range |
+| --- | :---: | --- | :---: | --- |
+| `AAPL` | `360` | `2025-03-07` to `2026-08-12` | `90` | `2026-08-13` to `2026-12-18` |
+| `MSFT` | `360` | `2025-03-07` to `2026-08-12` | `90` | `2026-08-13` to `2026-12-18` |
+| `TSLA` | `360` | `2025-03-07` to `2026-08-12` | `90` | `2026-08-13` to `2026-12-18` |
+
+Random splitting is inappropriate for time-series forecasting because shuffling leaks future observations into the training set and produces overly optimistic scores.
+
+### Actual Results: Linear Regression vs. Naive Baseline
+
+| Ticker | LR MAE | Baseline MAE | MAE Diff (LR − Base) | LR RMSE | Baseline RMSE | RMSE Diff (LR − Base) | Beats Baseline? |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `AAPL` | `$3.6722` | `$3.5928` | `+$0.0795` (`+2.21%`) | `$4.7002` | `$4.6231` | `+$0.0770` (`+1.67%`) | No |
+| `MSFT` | `$7.1542` | `$7.3056` | `-$0.1514` (`-2.07%`) | `$9.2564` | `$9.3729` | `-$0.1165` (`-1.24%`) | Yes (slightly) |
+| `TSLA` | `$8.9377` | `$8.8227` | `+$0.1151` (`+1.30%`) | `$12.4529` | `$12.3916` | `+$0.0614` (`+0.50%`) | No |
+
+Across the 90-day test period, Linear Regression **does not consistently beat** the naive "tomorrow equals today" baseline: it performs slightly worse on `AAPL` and `TSLA` and only marginally better on `MSFT`, with every difference between `0.5%` and `2.2%`.
+
+### Generated Week 3 Files
+
+- **Notebook:** `notebooks/week3_linear_regression.ipynb`
+- **Prediction CSVs** (`90` test rows each; columns: `Date,next_close,lr_prediction,baseline_prediction`):
+  - `data/AAPL_predictions.csv`
+  - `data/MSFT_predictions.csv`
+  - `data/TSLA_predictions.csv`
+- **Forecast charts:**
+  - `outputs/AAPL_linear_regression_forecast.png`
+  - `outputs/MSFT_linear_regression_forecast.png`
+  - `outputs/TSLA_linear_regression_forecast.png`
+
+![AAPL Actual vs Predicted Next-Day Close](outputs/AAPL_linear_regression_forecast.png)
+
+![MSFT Actual vs Predicted Next-Day Close](outputs/MSFT_linear_regression_forecast.png)
+
+![TSLA Actual vs Predicted Next-Day Close](outputs/TSLA_linear_regression_forecast.png)
+
+### How to Run the Week 3 Notebook
+
+```powershell
+.\.venv\Scripts\python.exe -m jupyter notebook notebooks\week3_linear_regression.ipynb
+```
+
+Or execute it end-to-end from the command line:
+
+```powershell
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace notebooks\week3_linear_regression.ipynb
+```
+
+---
+
 ## Disclaimer
 
 > **This project is for educational purposes only and does not constitute financial advice.**
