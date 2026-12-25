@@ -1,0 +1,77 @@
+[
+  {
+    "ticker": "AAPL",
+    "model_type": "LinearRegression",
+    "purpose": "deployment_refit_all_valid_historical_rows",
+    "features": [
+      "ma_20",
+      "ma_50",
+      "return_1d",
+      "lag_1"
+    ],
+    "target": "next_close",
+    "train_rows": 450,
+    "train_start": "2025-03-07",
+    "train_end": "2026-12-18",
+    "source_csv": "data/AAPL_features.csv",
+    "artifact_file": "models/AAPL_linear_regression.joblib",
+    "intercept": 0.11572834312948999,
+    "coefficients": {
+      "ma_20": 0.020289208332654424,
+      "ma_50": 0.014629721672440588,
+      "return_1d": 250.52585054087425,
+      "lag_1": 0.9659100079511466
+    },
+    "note": "Refitted on all available historical rows with valid features and target. Week 3 held-out 80/20 test metrics remain separate in data/*_predictions.csv."
+  },
+  {
+    "ticker": "MSFT",
+    "model_type": "LinearRegression",
+    "purpose": "deployment_refit_all_valid_historical_rows",
+    "features": [
+      "ma_20",
+      "ma_50",
+      "return_1d",
+      "lag_1"
+    ],
+    "target": "next_close",
+    "train_rows": 450,
+    "train_start": "2025-03-07",
+    "train_end": "2026-12-18",
+    "source_csv": "data/MSFT_features.csv",
+    "artifact_file": "models/MSFT_linear_regression.joblib",
+    "intercept": 10.090970343617812,
+    "coefficients": {
+      "ma_20": 0.033102048535237766,
+      "ma_50": -0.03495156324257376,
+      "return_1d": 449.7709947300886,
+      "lag_1": 0.9796143193242719
+    },
+    "note": "Refitted on all available historical rows with valid features and target. Week 3 held-out 80/20 test metrics remain separate in data/*_predictions.csv."
+  },
+  {
+    "ticker": "TSLA",
+    "model_type": "LinearRegression",
+    "purpose": "deployment_refit_all_valid_historical_rows",
+    "features": [
+      "ma_20",
+      "ma_50",
+      "return_1d",
+      "lag_1"
+    ],
+    "target": "next_close",
+    "train_rows": 450,
+    "train_start": "2025-03-07",
+    "train_end": "2026-12-18",
+    "source_csv": "data/TSLA_features.csv",
+    "artifact_file": "models/TSLA_linear_regression.joblib",
+    "intercept": 10.109573824424956,
+    "coefficients": {
+      "ma_20": 0.06150858906354105,
+      "ma_50": -0.028775490356175104,
+      "return_1d": 315.6278945279557,
+      "lag_1": 0.9404324229786307
+    },
+    "note": "Refitted on all available historical rows with valid features and target. Week 3 held-out 80/20 test metrics remain separate in data/*_predictions.csv."
+  }
+]
